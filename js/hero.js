@@ -5,6 +5,8 @@
 import * as THREE from "three";
 import { Marbles } from "./marbles.js";
 
+const SHOW_MARBLES = false;
+
 const VERTEX = /* glsl */ `
   uniform float uTime;
   uniform vec2 uPointer;
@@ -123,7 +125,7 @@ export function startHero(canvas, { reducedMotion = false } = {}) {
          + Math.cos(y * 0.41 - t * 0.38) * 0.28
          + Math.exp(-(dx * dx + dy * dy) / 4.5) * uniforms.uStrength.value * 2.4;
   }
-  const marbles = reducedMotion ? null : new Marbles(field, heightAt);
+  const marbles = SHOW_MARBLES && !reducedMotion ? new Marbles(field, heightAt) : null;
   // Cool light from above, warm from below: the page's cyan and pink on white glass
   scene.add(new THREE.HemisphereLight(0x6fe3e1, 0xff8fa3, 1.4));
   const sun = new THREE.DirectionalLight(0xffffff, 2.2);

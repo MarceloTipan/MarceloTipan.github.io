@@ -17,10 +17,20 @@ const LINKS = [
 ];
 
 /** Count an event in GoatCounter ("language-es"...). Does nothing if the
- *  counter didn't load (blocked by an ad blocker, or running locally). */
+ *  counter didn't load (blocked by an ad blocker, or running locally).
+ *  no_session: every click counts, even repeated ones by the same visitor. */
 function track(name) {
-  window.goatcounter?.count?.({ path: name, title: name, event: true });
+  window.goatcounter?.count?.({ path: name, title: name, event: true, no_session: true });
 }
+
+// Clicks on anything marked with data-track="name". One listener for the
+// whole page, so it also catches the project links, which are created
+// after the page loads (GoatCounter's own data-goatcounter-click only sees
+// the elements that already exist when its script loads).
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-track]");
+  if (target) track(target.dataset.track);
+});
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -56,7 +66,7 @@ function projectText(project) {
     links.append(el("a", {
       href, class: first ? "button" : "", text: i18n.t(label),
       // Counted in GoatCounter as e.g. "special-space-pong-play"
-      "data-goatcounter-click": `${project.id}-${key}`,
+      "data-track": `${project.id}-${key}`,
     }));
     first = false;
   }

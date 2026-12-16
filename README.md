@@ -41,8 +41,9 @@ Visits and clicks are counted with [GoatCounter](https://www.goatcounter.com/)
 (no cookies, no personal data), from the script at the end of `index.html`.
 Each project link is counted as `<project id>-<link>` (e.g.
 `special-space-pong-play`), the contact links as `contact-<name>`, and the
-language button as `language-en` / `language-es`. New projects added to
-`projects.json` are counted without touching any code.
+language button as `language-en` / `language-es`. Anything marked `data-track="name"` is counted by one click
+listener in `js/main.js`, so new projects added to `projects.json` are
+counted without touching any code.
 
 ## Structure
 

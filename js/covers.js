@@ -40,7 +40,7 @@ function buildPong(scene, camera) {
 
   // Moving the pointer across the cover tilts the board sideways, like a
   // table: the ball curves toward the low side and the paddles chase it.
-  const TILT_ANGLE = 0.16;   // how far the board leans at the cover's edge (radians)
+  const TILT_ANGLE = 0.2;    // how far the board leans at the cover's edge (radians)
   const TILT_PULL = 9;       // sideways pull on the ball at full tilt (units/s²)
   const board = new THREE.Group();
   scene.add(board);
@@ -196,7 +196,9 @@ function buildPong(scene, camera) {
       board.rotation.y = pointer.x * TILT_ANGLE;   // pointer right: right side down
       step(dt, pointer.x);
       stars.rotation.z = time * 0.01;
-      camera.position.set(basePosition.x + pointer.x * 2.2, basePosition.y, basePosition.z + pointer.y * 1.2);
+      // The camera swings the other way: moving with the pointer, it would
+      // cancel the tilt and the board would look still
+      camera.position.set(basePosition.x - pointer.x * 2.2, basePosition.y, basePosition.z + pointer.y * 1.2);
       camera.lookAt(lookTarget);
     },
   };

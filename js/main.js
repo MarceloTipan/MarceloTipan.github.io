@@ -16,6 +16,12 @@ const LINKS = [
   ["code", "link.code"],
 ];
 
+/** Count an event in GoatCounter ("language-es"...). Does nothing if the
+ *  counter didn't load (blocked by an ad blocker, or running locally). */
+function track(name) {
+  window.goatcounter?.count?.({ path: name, title: name, event: true });
+}
+
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
@@ -47,7 +53,11 @@ function projectText(project) {
   for (const [key, label] of LINKS) {
     const href = project.links?.[key];
     if (!href) continue;
-    links.append(el("a", { href, class: first ? "button" : "", text: i18n.t(label) }));
+    links.append(el("a", {
+      href, class: first ? "button" : "", text: i18n.t(label),
+      // Counted in GoatCounter as e.g. "special-space-pong-play"
+      "data-goatcounter-click": `${project.id}-${key}`,
+    }));
     first = false;
   }
   text.append(links);
@@ -98,7 +108,10 @@ async function loadProjects() {
 
 i18n.apply();
 i18n.onChange(() => projects.length && renderTexts());
-document.getElementById("lang-toggle").addEventListener("click", i18n.toggle);
+document.getElementById("lang-toggle").addEventListener("click", () => {
+  i18n.toggle();
+  track(`language-${i18n.lang()}`);
+});
 
 try {
   startHero(document.getElementById("hero-field"), { reducedMotion });

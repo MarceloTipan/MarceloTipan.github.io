@@ -35,6 +35,15 @@ because the browser blocks loading `projects.json` and ES modules from `file://`
 
 The first link in the order play, download, itch, paper, code is drawn as the main button.
 
+## Metrics
+
+Visits and clicks are counted with [GoatCounter](https://www.goatcounter.com/)
+(no cookies, no personal data), from the script at the end of `index.html`.
+Each project link is counted as `<project id>-<link>` (e.g.
+`special-space-pong-play`), the contact links as `contact-<name>`, and the
+language button as `language-en` / `language-es`. New projects added to
+`projects.json` are counted without touching any code.
+
 ## Structure
 
 | File | What it does |

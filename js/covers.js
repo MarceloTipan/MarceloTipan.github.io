@@ -38,6 +38,13 @@ function buildPong(scene, camera) {
   camera.lookAt(lookTarget);
   const basePosition = camera.position.clone();
 
+  // Moving the pointer across the cover tilts the board sideways, like a
+  // table: the ball curves toward the low side and the paddles chase it.
+  const TILT_ANGLE = 0.16;   // how far the board leans at the cover's edge (radians)
+  const TILT_PULL = 9;       // sideways pull on the ball at full tilt (units/s²)
+  const board = new THREE.Group();
+  scene.add(board);
+
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
   sun.position.set(-4, -6, 10);
@@ -51,13 +58,13 @@ function buildPong(scene, camera) {
     new THREE.EdgesGeometry(new THREE.PlaneGeometry(HALF_W * 2, HALF_L * 2)),
     new THREE.LineBasicMaterial({ color: PALETTE.line }),
   );
-  scene.add(outline);
+  board.add(outline);
   const center = new THREE.Line(
     new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-HALF_W, 0, 0), new THREE.Vector3(HALF_W, 0, 0)]),
     new THREE.LineDashedMaterial({ color: PALETTE.line, dashSize: 0.4, gapSize: 0.3 }),
   );
   center.computeLineDistances();
-  scene.add(center);
+  board.add(center);
 
   function paddle(color, y) {
     const mesh = new THREE.Mesh(
@@ -65,7 +72,7 @@ function buildPong(scene, camera) {
       new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.45, roughness: 0.4 }),
     );
     mesh.position.set(0, y, 0.22);
-    scene.add(mesh);
+    board.add(mesh);
     return mesh;
   }
   const player = paddle(PALETTE.pink, -HALF_L + 0.4);
@@ -76,7 +83,7 @@ function buildPong(scene, camera) {
     new THREE.MeshStandardMaterial({ color: PALETTE.white, emissive: PALETTE.white, emissiveIntensity: 0.6 }),
   );
   ball.position.set(0, 0, 0.3);
-  scene.add(ball);
+  board.add(ball);
 
   // Trail: the ball's last positions, fading out
   const TRAIL = 28;
@@ -93,7 +100,7 @@ function buildPong(scene, camera) {
   const trail = new THREE.Line(trailGeometry, new THREE.LineBasicMaterial({
     vertexColors: true, transparent: true, blending: THREE.AdditiveBlending,
   }));
-  scene.add(trail);
+  board.add(trail);
 
   // Asteroids the ball bounces off
   const rockMaterial = new THREE.MeshStandardMaterial({ color: PALETTE.rock, flatShading: true, roughness: 0.9 });
@@ -106,7 +113,7 @@ function buildPong(scene, camera) {
     mesh.position.set(x, y, r * 0.6);
     mesh.rotation.set(Math.random() * 3, Math.random() * 3, 0);
     mesh.userData = { r, spin: 0.2 + Math.random() * 0.4 };
-    scene.add(mesh);
+    board.add(mesh);
     return mesh;
   });
 
@@ -119,7 +126,14 @@ function buildPong(scene, camera) {
     velocity.set(Math.sin(angle) * SPEED, Math.cos(angle) * SPEED * direction);
   }
 
-  function step(dt) {
+  function step(dt, tilt = 0) {
+    if (tilt !== 0) {
+      // The tilt pulls the ball sideways; its speed stays the same, and it
+      // always keeps heading for a paddle (never just side to side)
+      velocity.x += tilt * TILT_PULL * dt;
+      velocity.y = Math.sign(velocity.y) * Math.max(Math.abs(velocity.y), SPEED * 0.45);
+      velocity.setLength(SPEED);
+    }
     ball.position.x += velocity.x * dt;
     ball.position.y += velocity.y * dt;
 
@@ -164,8 +178,8 @@ function buildPong(scene, camera) {
       const delta = goal - mesh.position.x;
       mesh.position.x += Math.sign(delta) * Math.min(Math.abs(delta), speed * dt);
     };
-    chase(player, 7.5);
-    chase(enemy, 5.5);
+    chase(player, 9);
+    chase(enemy, 7);
 
     trailPositions.copyWithin(3, 0, (TRAIL - 1) * 3);
     trailPositions.set([ball.position.x, ball.position.y, ball.position.z], 0);
@@ -179,7 +193,8 @@ function buildPong(scene, camera) {
 
   return {
     update(dt, time, pointer) {
-      step(dt);
+      board.rotation.y = pointer.x * TILT_ANGLE;   // pointer right: right side down
+      step(dt, pointer.x);
       stars.rotation.z = time * 0.01;
       camera.position.set(basePosition.x + pointer.x * 2.2, basePosition.y, basePosition.z + pointer.y * 1.2);
       camera.lookAt(lookTarget);

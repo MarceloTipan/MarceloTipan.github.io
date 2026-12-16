@@ -3,6 +3,7 @@
 // When nobody is pointing, a slow "ghost" hand drifts through the field.
 
 import * as THREE from "three";
+import { Marbles } from "./marbles.js";
 
 const VERTEX = /* glsl */ `
   uniform float uTime;
@@ -109,6 +110,26 @@ export function startHero(canvas, { reducedMotion = false } = {}) {
   field.position.set(2.5, -2.2, 0);
   scene.add(field);
 
+  // --- Marbles that roll on the field ---
+  // The surface height at (x, y) on the sheet: the same swell and pointer
+  // bump as the vertex shader (without its tiny per-point shimmer), so the
+  // marbles sit and roll exactly where the points are.
+  function heightAt(x, y) {
+    const t = uniforms.uTime.value;
+    const pointer = uniforms.uPointer.value;
+    const dx = x - pointer.x;
+    const dy = y - pointer.y;
+    return Math.sin(x * 0.32 + t * 0.55) * 0.32
+         + Math.cos(y * 0.41 - t * 0.38) * 0.28
+         + Math.exp(-(dx * dx + dy * dy) / 4.5) * uniforms.uStrength.value * 2.4;
+  }
+  const marbles = reducedMotion ? null : new Marbles(field, heightAt);
+  // Cool light from above, warm from below: the page's cyan and pink on white glass
+  scene.add(new THREE.HemisphereLight(0x6fe3e1, 0xff8fa3, 1.4));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  sun.position.set(-4, 8, 10);
+  scene.add(sun);
+
   // --- Pointer: project the screen position onto the tilted sheet ---
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -158,6 +179,33 @@ export function startHero(canvas, { reducedMotion = false } = {}) {
     field.position.set(tall ? 0 : 2.5, tall ? 1.5 : -2.2, 0);
     camera.updateProjectionMatrix();
     updatePlane();
+    if (marbles) {
+      // Phones: smaller marbles, falling higher up, above the name
+      marbles.setLayout(visibleBounds(), tall ? 0.24 : 0.34,
+                        tall ? { x: [0.55, 0.85], y: [0.62, 0.88] }
+                             : { x: [0.6, 0.85], y: [0.35, 0.7] });
+    }
+  }
+
+  // The part of the sheet on screen, in the sheet's coordinates: a marble
+  // that rolls past it falls off (instead of rolling on out of sight)
+  function visibleBounds() {
+    camera.updateMatrixWorld();   // the camera just moved: rays must start from its new place
+    const local = (x, y) => {
+      raycaster.setFromCamera(ndc.set(x, y), camera);
+      return raycaster.ray.intersectPlane(plane, hit) ? field.worldToLocal(hit).clone() : null;
+    };
+    const left = local(-0.97, -0.3);
+    const right = local(0.97, -0.3);
+    const near = local(0, -0.97);
+    const far = local(0, 0.5);        // farther away the points fade into the dark
+    const margin = 0.4;
+    return {
+      minX: Math.max(-width / 2, left ? left.x : -width / 2) + margin,
+      maxX: Math.min(width / 2, right ? right.x : width / 2) - margin,
+      minY: Math.max(-depth / 2, near ? near.y : -depth / 2) + margin,
+      maxY: Math.min(depth / 2, far ? far.y : depth / 2) - margin,
+    };
   }
   new ResizeObserver(() => {
     resize();
@@ -188,7 +236,9 @@ export function startHero(canvas, { reducedMotion = false } = {}) {
   }
 
   function tick() {
-    elapsed += Math.min(clock.getDelta(), 0.1);   // no jump after a pause
+    const dt = Math.min(clock.getDelta(), 0.1);   // no jump after a pause
+    elapsed += dt;
+    if (marbles) marbles.update(Math.min(dt, 1 / 30));
     render(elapsed);
     frame = requestAnimationFrame(tick);
   }

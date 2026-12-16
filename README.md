@@ -53,6 +53,7 @@ counted without touching any code.
 | `styles.css` | Colors, type and layout |
 | `js/main.js` | Loads `projects.json`, renders the projects, starts the scenes |
 | `js/hero.js` | Point field that reacts to the cursor or finger |
+| `js/marbles.js` | Marbles that drop on the field, roll on it and bounce off each other |
 | `js/covers.js` | 3D cover scenes, paused while off screen |
 | `js/i18n.js` | English and Spanish texts; the choice is remembered in the browser |
 | `vendor/three.module.min.js` | three.js r170, kept here so the site doesn't depend on a CDN |

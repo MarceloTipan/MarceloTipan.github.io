@@ -4,25 +4,27 @@
     "cover": "pong",
     "title": "Special Space Pong",
     "when": {
-      "en": "University project, rebuilt in 2026",
-      "es": "Proyecto de la universidad, reconstruido en 2026"
+      "en": "Started as a university project, rebuilt in 2026",
+      "es": "Proyecto iniciado en la universidad, reconstruido en 2026"
     },
     "summary": {
-      "en": "A Pong game set in space that you can play with the mouse, the keyboard or by moving a real object in front of your webcam. I rewrote it from a university assignment into a tested, scene-based game that also runs in the browser.",
-      "es": "Un Pong en el espacio que se juega con el mouse, el teclado o moviendo un objeto real frente a la cámara web. Lo reescribí a partir de un trabajo de la universidad hasta convertirlo en un juego con escenas, pruebas automáticas y una versión que corre en el navegador."
+      "en": "This project started as a tribute to one of the best-known classic video games. I then optimized and expanded it with new features that make it more dynamic.",
+      "es": "Este proyecto surgió como un homenaje a uno de los videojuegos más representativos del género. Luego lo optimicé e implementé nuevas funcionalidades que lo hacen más dinámico."
     },
     "highlights": {
       "en": [
-        "Webcam control with OpenCV: a calibrated motion tracker running on its own thread moves the paddle.",
-        "Campaign of five levels plus a secret one, and a survival mode with asteroids, all defined as data tables.",
-        "An opponent that misses on purpose, tuned with a simulation script instead of by feel.",
-        "Built for the web with pygbag and released for Windows by a GitHub Actions pipeline."
+        "Play with the mouse, the keyboard, a touchscreen or your webcam (the webcam on the PC version only).",
+        "A campaign with several levels and a survival mode to put your skills to the test.",
+        "An opponent that reacts to the player's moves and shots.",
+        "Plays right in the browser, with a Windows version too.",
+        "Automated testing and a CI/CD pipeline where each version is built and published automatically using GitHub Actions."
       ],
       "es": [
-        "Control por cámara con OpenCV: un detector de movimiento calibrado, en su propio hilo, mueve la paleta.",
-        "Campaña de cinco niveles más uno secreto, y un modo supervivencia con asteroides, todo definido en tablas de datos.",
-        "Un rival que falla a propósito, ajustado con un script de simulación en lugar de a ojo.",
-        "Compilado para la web con pygbag y publicado para Windows por un pipeline de GitHub Actions."
+        "Se juega con mouse, teclado, pantalla táctil o cámara (la cámara, solo está disponible en la versión para PC).",
+        "Modo campaña con varios niveles y un modo supervivencia para poner a prueba tus habilidades.",
+        "Un rival que responde a los movimientos y jugadas del jugador.",
+        "Se juega directamente en el navegador y también tiene versión para Windows.",
+        "Pruebas automátizadas y flujo CI/CD donde cada versión se compila y publica sola con GitHub Actions."
       ]
     },
     "stack": ["Python", "pygame-ce", "OpenCV", "NumPy", "pygbag", "pytest", "GitHub Actions"],
